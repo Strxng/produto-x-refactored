@@ -1,7 +1,9 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
 import { useEffect } from "react";
+import { Stack } from "expo-router";
+import { useFonts } from "expo-font";
+import { colors } from "@/constants/colors";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+
 import "react-native-reanimated";
 
 export { ErrorBoundary } from "expo-router";
@@ -39,7 +41,7 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   return (
-    <Stack>
+    <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background }}}>
       <Stack.Screen name="index" />
     </Stack>
   );

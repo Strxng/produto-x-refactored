@@ -1,9 +1,5 @@
-import { View } from "react-native";
+import { HomeScreen } from "@/screens/home";
 
-export default function Screen() {
-  return (
-    <View
-      style={{ height: "100%", width: "100%", backgroundColor: "red" }}
-    ></View>
-  );
+export default function Home() {
+  return <HomeScreen />;
 }
