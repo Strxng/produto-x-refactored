@@ -18,7 +18,7 @@ export const ProductCard = ({ product, onPress }: IProductCardProps) => {
 
   return (
     <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.6}>
-      <Image source={{uri: product.imagem}} style={styles.productImage} resizeMode="contain" />
+      <Image source={{ uri: product.imagem }} style={styles.productImage} resizeMode="contain" />
       <View style={styles.textContainer}>
         <Text numberOfLines={1} style={styles.nameText}>{product.nome}</Text>
         <Text style={styles.priceText}>{price}</Text>
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   productImage: {
-    width: "100%", 
+    width: "100%",
     height: 100
   },
   textContainer: {

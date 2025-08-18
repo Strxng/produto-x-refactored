@@ -5,15 +5,17 @@ import { colors } from "@/constants/colors";
 import { useHapticFeedback } from "@/hooks";
 import { getAllProducts } from "@/services/products";
 import { ProductCard } from "./components/ProductCard";
+import { useQRCodeScannerModalContext } from "@/contexts";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, ListRenderItem, SafeAreaView, StyleSheet, View } from "react-native";
+import { FlatList, ListRenderItem, Modal, SafeAreaView, StyleSheet, View } from "react-native";
 
-export const HomeScreen = () => {
+export const SearchProductModal = () => {
   const [search, setSearch] = useState<string>("")
   const [products, setProducts] = useState<IProduct[]>([]);
 
   const { withImpact } = useHapticFeedback()
+  const { open } = useQRCodeScannerModalContext()
 
   const productsToShow = useMemo(() => {
     if (products.length % 2 !== 0) {
@@ -25,6 +27,7 @@ export const HomeScreen = () => {
 
   const handlePressProduct = useCallback((product: IProduct) => {
     console.log(product)
+    open()
   }, [])
 
   const renderItem: ListRenderItem<IProduct | null> = ({ item, index }) => {
@@ -47,30 +50,32 @@ export const HomeScreen = () => {
   }, []);
 
   return (
-    <SafeAreaView>
-      <FlatList
-        numColumns={2}
-        data={productsToShow}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContainer}
-        ListHeaderComponent={
-          <View style={styles.inputContainer}>
-            <Input
-              value={search}
-              onChangeText={setSearch}
-              placeholder="Nome do produto"
-              icon={
-                <Feather
-                  name="search"
-                  size={24}
-                  color={colors.placeholder}
-                />
-              }
-            />
-          </View>
-        }
-      />
-    </SafeAreaView>
+    <Modal>
+      <SafeAreaView>
+        <FlatList
+          numColumns={2}
+          data={productsToShow}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContainer}
+          ListHeaderComponent={
+            <View style={styles.inputContainer}>
+              <Input
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Nome do produto"
+                icon={
+                  <Feather
+                    name="search"
+                    size={24}
+                    color={colors.placeholder}
+                  />
+                }
+              />
+            </View>
+          }
+        />
+      </SafeAreaView>
+    </Modal>
   );
 };
 

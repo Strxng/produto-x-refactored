@@ -1,5 +1,5 @@
-import { HomeScreen } from "@/screens/home";
+import { AugmentedRealityScreen } from "@/screens/AugmentedRealityScreen";
 
 export default function Home() {
-  return <HomeScreen />;
+  return <AugmentedRealityScreen />;
 }

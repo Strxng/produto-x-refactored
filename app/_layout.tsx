@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { colors } from "@/constants/colors";
+import { QRCodeScannerModal } from "@/components";
+import { QRCodeScannerModalProvider } from "@/contexts";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 
 import "react-native-reanimated";
@@ -36,7 +38,12 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return (
+    <QRCodeScannerModalProvider>
+      <RootLayoutNav />
+      <QRCodeScannerModal />
+    </QRCodeScannerModalProvider>
+  );
 }
 
 function RootLayoutNav() {

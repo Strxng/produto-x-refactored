@@ -42,6 +42,13 @@
             "xRMode": "GVR"
           }
         }
+      ],
+      [
+        "react-native-vision-camera",
+        {
+          "cameraPermissionText": "Produto X precisa de acesso à sua Câmera",
+          "enableCodeScanner": true
+        }
       ]
     ],
     "experiments": {
