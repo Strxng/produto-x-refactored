@@ -15,7 +15,6 @@ export const QRCodeScannerModal = () => {
   const [loading, setLoading] = useState<boolean>(false)
 
   const { visible } = useQRCodeScannerModalContext()
-  const { hasPermission, requestPermission } = useCameraPermission()
 
   const device = useCameraDevice('back')
   const scanEnabled = useRef(true)
@@ -60,12 +59,6 @@ export const QRCodeScannerModal = () => {
       }
     }
   })
-
-  useEffect(() => {
-    if (!hasPermission) {
-      requestPermission()
-    }
-  }, [])
 
   return (
     <Modal transparent visible={visible} >

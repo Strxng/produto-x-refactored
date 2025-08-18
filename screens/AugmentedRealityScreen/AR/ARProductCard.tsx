@@ -1,6 +1,5 @@
 import { IProduct } from "@/models/Product";
 import { ViroFlexView, ViroImage, ViroText } from "@reactvision/react-viro";
-import { useMemo } from "react";
 
 interface IARProductCardProps {
   product: IProduct;

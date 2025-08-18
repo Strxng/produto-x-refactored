@@ -3,6 +3,7 @@ export const colors = {
   backdrop: "white",
   buttonConfirm: "#259F00",
   buttonCancel: "#E11A4C",
+  buttonMutted: "#474747",
   textPrimary: "#2A2A2A",
   textSecondary: "white",
   textMutted: "grey",

@@ -1,4 +1,4 @@
-import { Input } from "@/components";
+import { Input } from "../Input";
 import { Feather } from "@expo/vector-icons"
 import { IProduct } from "@/models/Product";
 import { colors } from "@/constants/colors";
