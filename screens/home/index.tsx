@@ -1,15 +1,22 @@
+import { Input } from "@/components";
+import { Feather } from "@expo/vector-icons"
 import { IProduct } from "@/models/Product";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { colors } from "@/constants/colors";
+import { useHapticFeedback } from "@/hooks";
 import { getAllProducts } from "@/services/products";
 import { ProductCard } from "./components/ProductCard";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { FlatList, ListRenderItem, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FlatList, ListRenderItem, SafeAreaView, StyleSheet, View } from "react-native";
 
 export const HomeScreen = () => {
+  const [search, setSearch] = useState<string>("")
   const [products, setProducts] = useState<IProduct[]>([]);
 
+  const { withImpact } = useHapticFeedback()
+
   const productsToShow = useMemo(() => {
-    if(products.length % 2 !== 0) {
+    if (products.length % 2 !== 0) {
       return [...products, null]
     } else {
       return products
@@ -20,10 +27,15 @@ export const HomeScreen = () => {
     console.log(product)
   }, [])
 
-  const renderItem: ListRenderItem<IProduct | null> = ({item, index}) => {
+  const renderItem: ListRenderItem<IProduct | null> = ({ item, index }) => {
     return (
       <Animated.View style={styles.itemContainer} entering={FadeInDown.delay(80 * index)}>
-        {item && <ProductCard onPress={() => handlePressProduct(item)} product={item} />}
+        {item && (
+          <ProductCard
+            onPress={withImpact(() => handlePressProduct(item), "medium")}
+            product={item}
+          />
+        )}
       </Animated.View>
     );
   };
@@ -35,14 +47,30 @@ export const HomeScreen = () => {
   }, []);
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView>
       <FlatList
         numColumns={2}
-        data={productsToShow} 
-        renderItem={renderItem} 
+        data={productsToShow}
+        renderItem={renderItem}
         contentContainerStyle={styles.listContainer}
+        ListHeaderComponent={
+          <View style={styles.inputContainer}>
+            <Input
+              value={search}
+              onChangeText={setSearch}
+              placeholder="Nome do produto"
+              icon={
+                <Feather
+                  name="search"
+                  size={24}
+                  color={colors.placeholder}
+                />
+              }
+            />
+          </View>
+        }
       />
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -52,11 +80,16 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   listContainer: {
-    paddingHorizontal: 10,
+    padding: 10,
   },
   itemContainer: {
-    flex: 1/2,
+    flex: 1 / 2,
     padding: 10,
     height: 230,
+  },
+  inputContainer: {
+    paddingHorizontal: 10,
+    marginBottom: 10,
+    marginTop: 10,
   }
 });
