@@ -1,47 +1,31 @@
-import { useModalState } from "@/hooks";
-import { useRef } from "react";
-import { StyleSheet, View } from "react-native"
-import { SearchProductModal } from "@/components";
+import { StyleSheet } from "react-native"
+import { ViroARScene, ViroARSceneNavigator, ViroNode, ViroText } from "@reactvision/react-viro"
 import { ARProductScene } from "./AR/ARProductScene";
-import { ViroARSceneNavigator } from "@reactvision/react-viro"
-import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
+import { useFullLoadingContext } from "@/contexts/FullLoadingContext";
+
+function FirstScene() {
+  return (
+    <ViroARScene>
+      <ViroNode>
+        <ViroText
+          text="Hello World"
+          position={[1, 0, -0.5]}
+          width={0.2}
+          height={0.2}
+        />
+      </ViroNode>
+    </ViroARScene>
+  );
+}
 
 export const AugmentedRealityScreen = () => {
-  const { setSelectedProduct } = useSelectedProductContext()
-
-  const qrcodeScanModal = useModalState()
-  const searchProductModal = useModalState()
-
-  const ref = useRef<ViroARSceneNavigator>(null);
-  const firstTime = useRef(true)
+  const { stopLoading } = useFullLoadingContext()
 
   return (
-    <View style={styles.screen}>
-      <ViroARSceneNavigator
-        ref={ref}
-        style={{ flex: 1 }}
-        initialScene={{
-          scene: () =>
-            <ARProductScene
-              onReady={() => {
-                if (firstTime.current) {
-                  qrcodeScanModal.open()
-                  firstTime.current = false
-                }
-              }}
-            />,
-        }}
-      />
-
-      <SearchProductModal
-        visible={searchProductModal.visible}
-        onRequestClose={searchProductModal.close}
-        onPressProduct={(product) => {
-          setSelectedProduct(product)
-          searchProductModal.close()
-        }}
-      />
-    </View>
+    <ViroARSceneNavigator
+      style={{ flex: 1 }}
+      initialScene={{ scene: () => <ARProductScene onReady={stopLoading} /> }}
+    />
   )
 }
 

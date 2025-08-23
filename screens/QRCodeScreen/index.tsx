@@ -3,14 +3,18 @@ import { StyleSheet, View } from "react-native"
 import { useQRCodeValidator } from "./hooks/useQRCodeValidator"
 import { QRCodeSquareView } from "./components/QRCodeSquareView"
 import { Camera, useCameraDevice, useCodeScanner } from "react-native-vision-camera"
+import { useFullLoadingContext } from "@/contexts/FullLoadingContext"
 
 export const QRCodeScreen = () => {
+  const { startLoading } = useFullLoadingContext()
+
   const { scanEnabled, onQrCodeScanned } = useQRCodeValidator({
     onScanCorrectly: (cameraTransform) => {
-      router.replace({
-        pathname: "/augmented-reality",
-        params: JSON.stringify(cameraTransform) as any
-      })
+      startLoading("Inicializando a Realidade Aumentada\nNão mova a câmera")
+      // router.replace({
+      //   pathname: "/augmented-reality",
+      //   params: JSON.stringify(cameraTransform) as any
+      // })
     }
   })
 

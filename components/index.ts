@@ -1,4 +1,4 @@
 export * from "./Input"
-export * from "./FullLoadingModal"
+export * from "./FullLoading"
 export * from "./Button"
 export * from "./SearchProductModal"

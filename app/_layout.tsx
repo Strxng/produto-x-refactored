@@ -10,6 +10,8 @@ import "react-native-reanimated";
 export { ErrorBoundary } from "expo-router";
 
 import * as SplashScreen from "expo-splash-screen";
+import { FullLoading } from "@/components";
+import { FullLoadingProvider } from "@/contexts/FullLoadingContext";
 
 export const unstable_settings = {
   initialRouteName: "index",
@@ -39,7 +41,10 @@ export default function RootLayout() {
 
   return (
     <SelectedProductProvider>
-      <RootLayoutNav />
+      <FullLoadingProvider>
+        <RootLayoutNav />
+        <FullLoading />
+      </FullLoadingProvider>
     </SelectedProductProvider>
   );
 }
