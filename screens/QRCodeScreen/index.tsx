@@ -2,8 +2,8 @@ import { router } from "expo-router"
 import { StyleSheet, View } from "react-native"
 import { useQRCodeValidator } from "./hooks/useQRCodeValidator"
 import { QRCodeSquareView } from "./components/QRCodeSquareView"
-import { Camera, useCameraDevice, useCodeScanner } from "react-native-vision-camera"
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext"
+import { Camera, useCameraDevice, useCodeScanner } from "react-native-vision-camera"
 
 export const QRCodeScreen = () => {
   const { startLoading } = useFullLoadingContext()

@@ -1,37 +1,52 @@
-import { StyleSheet } from "react-native"
-import { ViroARScene, ViroARSceneNavigator, ViroNode, ViroText } from "@reactvision/react-viro"
+import { useModalState } from "@/hooks";
+import { StyleSheet, View } from "react-native"
+import { SearchProductModal } from "@/components";
 import { ARProductScene } from "./AR/ARProductScene";
+import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext";
-
-function FirstScene() {
-  return (
-    <ViroARScene>
-      <ViroNode>
-        <ViroText
-          text="Hello World"
-          position={[1, 0, -0.5]}
-          width={0.2}
-          height={0.2}
-        />
-      </ViroNode>
-    </ViroARScene>
-  );
-}
+import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
 export const AugmentedRealityScreen = () => {
   const { stopLoading } = useFullLoadingContext()
+  const { setSelectedProduct } = useSelectedProductContext()
+
+  const productsModal = useModalState()
 
   return (
-    <ViroARSceneNavigator
-      style={{ flex: 1 }}
-      initialScene={{ scene: () => <ARProductScene onReady={stopLoading} /> }}
-    />
+    <View style={styles.screen}>
+      <ViroARSceneNavigator
+        style={styles.flex}
+        initialScene={{
+          scene: () =>
+            <ARProductScene
+              onReady={() => {
+                stopLoading()
+                setTimeout(() => {
+                  productsModal.open()
+                }, 300);
+              }}
+            />
+        }}
+      />
+
+      <SearchProductModal
+        visible={productsModal.visible}
+        onRequestClose={productsModal.close}
+        onPressProduct={(product) => {
+          setSelectedProduct(product)
+          productsModal.close()
+        }}
+      />
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
   screen: {
     width: "100%",
+    flex: 1,
+  },
+  flex: {
     flex: 1,
   }
 })

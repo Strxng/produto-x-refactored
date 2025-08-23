@@ -6,6 +6,7 @@ import {
   ViroText,
   ViroTrackingStateConstants
 } from "@reactvision/react-viro";
+import { ARProductCard } from "./ARProductCard";
 
 interface ARProductSceneProps {
   onReady: () => void;
@@ -30,7 +31,7 @@ export const ARProductScene = React.memo(({ onReady }: ARProductSceneProps) => {
     >
       <ViroText text="Testando" position={[0, 0, -0.2]} />
 
-      {/* {ready && selectedProduct && <ARProductCard product={selectedProduct} />} */}
+      {ready && selectedProduct && <ARProductCard product={selectedProduct} />}
     </ViroARScene>
   );
 });

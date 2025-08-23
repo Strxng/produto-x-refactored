@@ -7,7 +7,15 @@ import { getAllProducts } from "@/services/products";
 import { ProductCard } from "./components/ProductCard";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FlatList, ListRenderItem, Modal, SafeAreaView, StyleSheet, View } from "react-native";
+
+import {
+  FlatList,
+  ListRenderItem,
+  Modal,
+  SafeAreaView,
+  StyleSheet,
+  View
+} from "react-native";
 
 interface ISearchProductModalProps {
   visible: boolean
@@ -15,7 +23,7 @@ interface ISearchProductModalProps {
   onPressProduct: (product: IProduct) => void
 }
 
-export const SearchProductModal = ({ visible, onRequestClose, onPressProduct }: ISearchProductModalProps) => {
+export const SearchProductModal = ({ visible, onPressProduct }: ISearchProductModalProps) => {
   const [search, setSearch] = useState<string>("")
   const [products, setProducts] = useState<IProduct[]>([]);
 
@@ -53,8 +61,8 @@ export const SearchProductModal = ({ visible, onRequestClose, onPressProduct }: 
   }, []);
 
   return (
-    <Modal visible={visible} onRequestClose={onRequestClose}>
-      <SafeAreaView>
+    <Modal visible={visible}>
+      <SafeAreaView style={styles.screen}>
         <FlatList
           numColumns={2}
           data={productsToShow}
@@ -86,6 +94,7 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     width: "100%",
+    backgroundColor: colors.background
   },
   listContainer: {
     padding: 10,
