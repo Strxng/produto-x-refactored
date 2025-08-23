@@ -1,25 +1,29 @@
-import { Button } from "@/components"
-import { router } from "expo-router"
-import { StyleSheet, View } from "react-native"
+import { useState } from "react"
+import { Redirect } from "expo-router"
+import { useCameraPermission } from "react-native-vision-camera"
+import { DeniedPermissionView } from "./components/DeniedPermissionView"
+import { WithoutPermissionView } from "./components/WithoutPermissionView"
 
 export const OnboardingScreen = () => {
-  return (
-    <View style={styles.screen}>
-      <View style={styles.buttonContainer}>
-        <Button text={"Continuar"} onPress={() => router.replace("/qrcode")} />
-      </View>
-    </View>
-  )
-}
+  const [denied, setDenied] = useState<boolean>(false)
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    width: "100%",
-    justifyContent: "center",
-    alignItems: "center"
-  },
-  buttonContainer: {
-    width: "80%",
+  const { hasPermission, requestPermission } = useCameraPermission()
+
+  if (denied) {
+    return <DeniedPermissionView />
   }
-})
+
+  if (!hasPermission) {
+    return (
+      <WithoutPermissionView
+        onPressPermissionButton={() => {
+          requestPermission()
+            .then((allowed) => setDenied(!allowed))
+            .catch((err) => console.log(err))
+        }}
+      />
+    )
+  }
+
+  return <Redirect href={"/qrcode"} />
+}

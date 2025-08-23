@@ -1,21 +1,22 @@
 import { Button } from "@/components"
 import { colors } from "@/constants/colors"
-import { Feather } from "@expo/vector-icons"
 import { StyleSheet, Text, View } from "react-native"
 
-import * as Linking from "expo-linking"
+interface IWithoutPermissionViewProps {
+  onPressPermissionButton: VoidFunction
+}
 
-export const DeniedPermissionView = () => {
+export const WithoutPermissionView = ({ onPressPermissionButton }: IWithoutPermissionViewProps) => {
   return (
     <View style={styles.screen}>
-      <Feather name="camera-off" size={24} color={colors.textPrimary} />
       <Text style={styles.largeText}>
-        Permissão não concedida
+        Olá!
       </Text>
       <Text style={styles.smallText}>
-        A permissão de camera deve ser concedida manualmente nas configurações do dispositivo
+        Para utilizar o aplicativo é necessário conceder a permissão de utilização da câmera do dispositivo
       </Text>
-      <Button text={"Configurações"} onPress={() => Linking.openSettings()} color="mutted" />
+
+      <Button text={"Dar permissão"} onPress={onPressPermissionButton} />
     </View>
   )
 }
