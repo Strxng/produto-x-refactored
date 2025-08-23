@@ -11,10 +11,12 @@ export const QRCodeScreen = () => {
   const { scanEnabled, onQrCodeScanned } = useQRCodeValidator({
     onScanCorrectly: (cameraTransform) => {
       startLoading("Inicializando a Realidade Aumentada\nNão mova a câmera")
-      // router.replace({
-      //   pathname: "/augmented-reality",
-      //   params: JSON.stringify(cameraTransform) as any
-      // })
+      router.replace({
+        pathname: "/augmented-reality",
+        params: {
+          cameraTransform: JSON.stringify(cameraTransform)
+        }
+      })
     }
   })
 
