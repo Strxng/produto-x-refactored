@@ -1,17 +1,18 @@
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
+import { FullLoading } from "@/components";
 import { colors } from "@/constants/colors";
+import { useAppStateObserver } from "@/hooks";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { FullLoadingProvider } from "@/contexts/FullLoadingContext";
 import { SelectedProductProvider } from "@/contexts/SelectedProductContext";
+
+import * as SplashScreen from "expo-splash-screen";
 
 import "react-native-reanimated";
 
 export { ErrorBoundary } from "expo-router";
-
-import * as SplashScreen from "expo-splash-screen";
-import { FullLoading } from "@/components";
-import { FullLoadingProvider } from "@/contexts/FullLoadingContext";
 
 export const unstable_settings = {
   initialRouteName: "index",
@@ -50,6 +51,8 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
+  useAppStateObserver()
+
   return (
     <Stack screenOptions={{
       headerShown: false,
