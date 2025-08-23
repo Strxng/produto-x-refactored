@@ -20,10 +20,10 @@ export const ARProductCard = ({ product }: IARProductCardProps) => {
 
   return (
     <ViroFlexView
-      position={[0, 0, 0]}
+      position={[0, 0, -1]}
       height={0.35}
       width={0.25}
-      scale={[1, 1, 1]}
+      scale={[0.1, 0.1, 0.1]}
       transformBehaviors={"billboard"}
       style={{
         backgroundColor: "white",

@@ -1,16 +1,25 @@
+import { useModalState } from "@/hooks";
 import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native"
+import { SearchProductModal } from "@/components";
 import { ARProductScene } from "./AR/ARProductScene";
 import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { useCameraPermission } from "react-native-vision-camera";
-import { WithoutPermissionView } from "./components/WithoutPermissionView";
 import { DeniedPermissionView } from "./components/DeniedPermissionView";
+import { WithoutPermissionView } from "./components/WithoutPermissionView";
+import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
 export const AugmentedRealityScreen = () => {
   const [denied, setDenied] = useState<boolean>(false)
+
+  const { setSelectedProduct } = useSelectedProductContext()
   const { hasPermission, requestPermission } = useCameraPermission()
 
+  const qrcodeScanModal = useModalState()
+  const searchProductModal = useModalState()
+
   const ref = useRef<ViroARSceneNavigator>(null);
+  const firstTime = useRef(true)
 
   if (denied) {
     return (
@@ -22,7 +31,9 @@ export const AugmentedRealityScreen = () => {
     return (
       <WithoutPermissionView
         onPressPermissionButton={() => {
-          requestPermission().then((allowed) => setDenied(!allowed)).catch((err) => console.log(err))
+          requestPermission()
+            .then((allowed) => setDenied(!allowed))
+            .catch((err) => console.log(err))
         }}
       />
     )
@@ -32,10 +43,27 @@ export const AugmentedRealityScreen = () => {
     <View style={styles.screen}>
       <ViroARSceneNavigator
         ref={ref}
-        initialScene={{
-          scene: () => <ARProductScene onReady={() => console.log("cena pronta")} />,
-        }}
         style={{ flex: 1 }}
+        initialScene={{
+          scene: () =>
+            <ARProductScene
+              onReady={() => {
+                if (firstTime.current) {
+                  qrcodeScanModal.open()
+                  firstTime.current = false
+                }
+              }}
+            />,
+        }}
+      />
+
+      <SearchProductModal
+        visible={searchProductModal.visible}
+        onRequestClose={searchProductModal.close}
+        onPressProduct={(product) => {
+          setSelectedProduct(product)
+          searchProductModal.close()
+        }}
       />
     </View>
   )

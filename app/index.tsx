@@ -1,5 +1,5 @@
-import { AugmentedRealityScreen } from "@/screens/AugmentedRealityScreen";
+import { OnboardingScreen } from "@/screens/OnboardingScreen";
 
-export default function Home() {
-  return <AugmentedRealityScreen />;
+export default function Onboarding() {
+  return <OnboardingScreen />
 }

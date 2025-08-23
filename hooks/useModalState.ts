@@ -8,7 +8,7 @@ export const useModalState = () => {
   }, [])
 
   const close = useCallback(() => {
-    setVisible(true)
+    setVisible(false)
   }, [])
 
   return { visible, open, close }

@@ -5,17 +5,21 @@ import { colors } from "@/constants/colors";
 import { useHapticFeedback } from "@/hooks";
 import { getAllProducts } from "@/services/products";
 import { ProductCard } from "./components/ProductCard";
-import { useQRCodeScannerModalContext } from "@/contexts";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, ListRenderItem, Modal, SafeAreaView, StyleSheet, View } from "react-native";
 
-export const SearchProductModal = () => {
+interface ISearchProductModalProps {
+  visible: boolean
+  onRequestClose: VoidFunction
+  onPressProduct: (product: IProduct) => void
+}
+
+export const SearchProductModal = ({ visible, onRequestClose, onPressProduct }: ISearchProductModalProps) => {
   const [search, setSearch] = useState<string>("")
   const [products, setProducts] = useState<IProduct[]>([]);
 
   const { withImpact } = useHapticFeedback()
-  const { open } = useQRCodeScannerModalContext()
 
   const productsToShow = useMemo(() => {
     if (products.length % 2 !== 0) {
@@ -26,8 +30,7 @@ export const SearchProductModal = () => {
   }, [products])
 
   const handlePressProduct = useCallback((product: IProduct) => {
-    console.log(product)
-    open()
+    onPressProduct(product)
   }, [])
 
   const renderItem: ListRenderItem<IProduct | null> = ({ item, index }) => {
@@ -50,7 +53,7 @@ export const SearchProductModal = () => {
   }, []);
 
   return (
-    <Modal>
+    <Modal visible={visible} onRequestClose={onRequestClose}>
       <SafeAreaView>
         <FlatList
           numColumns={2}

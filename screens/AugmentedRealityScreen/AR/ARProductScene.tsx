@@ -2,8 +2,11 @@ import React, { useRef, useState } from "react";
 
 import {
   ViroAmbientLight,
-  ViroARScene, ViroTrackingStateConstants
+  ViroARCamera,
+  ViroARScene, ViroCamera, ViroTrackingStateConstants
 } from "@reactvision/react-viro";
+import { ARProductCard } from "./ARProductCard";
+import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
 interface ARProductSceneProps {
   onReady: () => void;
@@ -11,6 +14,8 @@ interface ARProductSceneProps {
 
 export const ARProductScene = React.memo(({ onReady }: ARProductSceneProps) => {
   const [ready, setReady] = useState<boolean>(false);
+
+  const { selectedProduct } = useSelectedProductContext()
 
   const sceneRef = useRef<ViroARScene | null>(null);
 
@@ -29,7 +34,10 @@ export const ARProductScene = React.memo(({ onReady }: ARProductSceneProps) => {
     >
       <ViroAmbientLight color="#FFFFFF" intensity={250} />
 
-      {/* {ready && <ProductArCard product={selectedProduct!} />} */}
+      {/* <ViroARCamera position={[0, 0, 0]} active={true} /> */}
+      <ViroARCamera />
+
+      {ready && selectedProduct && <ARProductCard product={selectedProduct} />}
     </ViroARScene>
   );
 });

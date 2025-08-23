@@ -2,9 +2,8 @@ import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { colors } from "@/constants/colors";
-import { QRCodeScannerModal } from "@/components";
-import { QRCodeScannerModalProvider } from "@/contexts";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { SelectedProductProvider } from "@/contexts/SelectedProductContext";
 
 import "react-native-reanimated";
 
@@ -39,17 +38,21 @@ export default function RootLayout() {
   }
 
   return (
-    <QRCodeScannerModalProvider>
+    <SelectedProductProvider>
       <RootLayoutNav />
-      <QRCodeScannerModal />
-    </QRCodeScannerModalProvider>
+    </SelectedProductProvider>
   );
 }
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+    <Stack screenOptions={{
+      headerShown: false,
+      contentStyle: { backgroundColor: colors.background }
+    }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="qrcode" />
+      <Stack.Screen name="augmented-reality" />
     </Stack>
   );
 }
