@@ -1,32 +1,43 @@
-import { useRef } from "react"
+import { router } from "expo-router"
 import { StyleSheet, View } from "react-native"
+import { useQRCodeValidator } from "./hooks/useQRCodeValidator"
 import { QRCodeSquareView } from "./components/QRCodeSquareView"
 import { Camera, useCameraDevice, useCodeScanner } from "react-native-vision-camera"
 
 export const QRCodeScreen = () => {
-  const scanEnabled = useRef(true)
+  const { scanEnabled, onQrCodeScanned } = useQRCodeValidator({
+    onScanCorrectly: (cameraTransform) => {
+      router.replace({
+        pathname: "/augmented-reality",
+        params: JSON.stringify(cameraTransform) as any
+      })
+    }
+  })
 
   const device = useCameraDevice("back")
 
   const codeScanner = useCodeScanner({
     codeTypes: ['qr'],
-    onCodeScanned: (codes) => {
-      if (codes.at(0)?.value && scanEnabled.current) {
-        console.log("deu")
+    onCodeScanned: (codes, frame) => {
+      if (scanEnabled.current) {
+        onQrCodeScanned(codes, frame)
       }
-    }
+    },
   })
 
   if (!device) return null
 
   return (
-    <View style={styles.screen}>
+    <View style={styles.screen} >
       <Camera
         device={device}
         isActive={true}
         style={styles.camera}
         codeScanner={codeScanner}
+        outputOrientation="device"
+        resizeMode="cover"
       />
+
       <QRCodeSquareView />
     </View>
   )
@@ -38,9 +49,10 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: "black"
   },
   camera: {
     flex: 1,
     width: "100%",
-  }
+  },
 })
