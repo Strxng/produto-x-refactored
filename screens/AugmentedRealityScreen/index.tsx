@@ -1,16 +1,35 @@
-import { useModalState } from "@/hooks";
+import { useState } from "react";
+import { router } from "expo-router";
 import { StyleSheet, View } from "react-native"
 import { SearchProductModal } from "@/components";
 import { ARProductScene } from "./AR/ARProductScene";
+import { useModalState, useMotionGuard } from "@/hooks";
 import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext";
 import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
+import Toast from "react-native-toast-message";
+
 export const AugmentedRealityScreen = () => {
-  const { stopLoading } = useFullLoadingContext()
-  const { setSelectedProduct } = useSelectedProductContext()
+  const [ready, setReady] = useState<boolean>(false)
 
   const productsModal = useModalState()
+
+  const { stopLoading } = useFullLoadingContext()
+  const { setSelectedProduct, setSelectedProductCardImage } = useSelectedProductContext()
+
+  useMotionGuard({
+    enabled: !ready,
+    onExcessiveMotion: () => {
+      stopLoading()
+      router.replace("/qrcode")
+      Toast.show({
+        type: "error",
+        text1: "Inicialização incorreta",
+        text2: "Não mova a câmera durante a inicialização"
+      })
+    }
+  })
 
   return (
     <View style={styles.screen}>
@@ -20,6 +39,7 @@ export const AugmentedRealityScreen = () => {
           scene: () =>
             <ARProductScene
               onReady={() => {
+                setReady(true)
                 stopLoading()
                 setTimeout(() => {
                   productsModal.open()
@@ -32,7 +52,8 @@ export const AugmentedRealityScreen = () => {
       <SearchProductModal
         visible={productsModal.visible}
         onRequestClose={productsModal.close}
-        onPressProduct={(product) => {
+        onPressProduct={(product, productCardImage) => {
+          setSelectedProductCardImage(productCardImage)
           setSelectedProduct(product)
           productsModal.close()
         }}

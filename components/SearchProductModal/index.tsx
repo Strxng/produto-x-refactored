@@ -2,32 +2,29 @@ import { Input } from "../Input";
 import { Feather } from "@expo/vector-icons"
 import { IProduct } from "@/models/Product";
 import { colors } from "@/constants/colors";
-import { useHapticFeedback } from "@/hooks";
 import { getAllProducts } from "@/services/products";
+import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "./components/ProductCard";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
-  FlatList,
   ListRenderItem,
-  Modal,
   SafeAreaView,
   StyleSheet,
+  FlatList,
+  Modal,
   View
 } from "react-native";
 
 interface ISearchProductModalProps {
   visible: boolean
   onRequestClose: VoidFunction
-  onPressProduct: (product: IProduct) => void
+  onPressProduct: (product: IProduct, productCardImage: string) => void
 }
 
 export const SearchProductModal = ({ visible, onPressProduct }: ISearchProductModalProps) => {
   const [search, setSearch] = useState<string>("")
   const [products, setProducts] = useState<IProduct[]>([]);
-
-  const { withImpact } = useHapticFeedback()
 
   const productsToShow = useMemo(() => {
     if (products.length % 2 !== 0) {
@@ -37,16 +34,12 @@ export const SearchProductModal = ({ visible, onPressProduct }: ISearchProductMo
     }
   }, [products])
 
-  const handlePressProduct = useCallback((product: IProduct) => {
-    onPressProduct(product)
-  }, [])
-
   const renderItem: ListRenderItem<IProduct | null> = ({ item, index }) => {
     return (
       <Animated.View style={styles.itemContainer} entering={FadeInDown.delay(80 * index)}>
         {item && (
           <ProductCard
-            onPress={withImpact(() => handlePressProduct(item), "medium")}
+            onPress={(productCardImage: string) => onPressProduct(item, productCardImage)}
             product={item}
           />
         )}

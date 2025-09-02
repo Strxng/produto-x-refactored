@@ -3,10 +3,13 @@ import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 import { FullLoading } from "@/components";
 import { colors } from "@/constants/colors";
+import { toastConfig } from "@/configs/toast";
 import { useAppStateObserver } from "@/hooks";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { FullLoadingProvider } from "@/contexts/FullLoadingContext";
 import { SelectedProductProvider } from "@/contexts/SelectedProductContext";
+
+import Toast from "react-native-toast-message";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 
 import * as SplashScreen from "expo-splash-screen";
 
@@ -45,6 +48,7 @@ export default function RootLayout() {
       <FullLoadingProvider>
         <RootLayoutNav />
         <FullLoading />
+        <Toast config={toastConfig} />
       </FullLoadingProvider>
     </SelectedProductProvider>
   );

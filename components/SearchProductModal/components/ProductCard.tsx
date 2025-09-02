@@ -1,14 +1,26 @@
-import { useMemo } from "react";
+import { useHapticFeedback } from "@/hooks";
 import { colors } from "@/constants/colors";
 import { IProduct } from "@/models/Product";
+import { useCallback, useMemo, useRef } from "react";
+import { makeImageFromView } from "@shopify/react-native-skia";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface IProductCardProps {
   product: IProduct;
-  onPress: VoidFunction
+  onPress: (productCardImage: string) => void
 }
 
-export const ProductCard = ({ product, onPress }: IProductCardProps) => {
+export const ProductCard = ({ onPress, product }: IProductCardProps) => {
+  const { withImpact } = useHapticFeedback()
+
+  const viewRef = useRef<View>(null)
+
+  const handlePress = useCallback(async () => {
+    const snapshot = await makeImageFromView(viewRef)
+    const base64Image = snapshot?.encodeToBase64()
+    onPress(base64Image!)
+  }, [onPress])
+
   const price = useMemo(() => {
     return Intl.NumberFormat('pt-PT', {
       style: 'currency',
@@ -17,15 +29,17 @@ export const ProductCard = ({ product, onPress }: IProductCardProps) => {
   }, [product.preco])
 
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.6}>
-      <Image source={{ uri: product.imagem }} style={styles.productImage} resizeMode="contain" />
-      <View style={styles.textContainer}>
-        <Text numberOfLines={1} style={styles.nameText}>{product.nome}</Text>
-        <Text style={styles.priceText}>{price}</Text>
+    <TouchableOpacity onPress={withImpact(handlePress, "medium")} activeOpacity={0.6}>
+      <View ref={viewRef} collapsable={false} style={styles.container}>
+        <Image source={{ uri: product.imagem }} style={styles.productImage} resizeMode="contain" />
+        <View style={styles.textContainer}>
+          <Text numberOfLines={1} style={styles.nameText}>{product.nome}</Text>
+          <Text style={styles.priceText}>{price}</Text>
+        </View>
       </View>
     </TouchableOpacity>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {

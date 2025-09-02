@@ -13,18 +13,23 @@ interface SelectedProductProviderProps {
 
 export type SelectedProductContextData = {
   selectedProduct: IProduct | null
+  selectedProductCardImage: string
   setSelectedProduct: React.Dispatch<React.SetStateAction<IProduct | null>>
+  setSelectedProductCardImage: React.Dispatch<React.SetStateAction<string>>
 };
 
 const SelectedProductContext = createContext<SelectedProductContextData>({} as SelectedProductContextData);
 
 export function SelectedProductProvider({ children }: SelectedProductProviderProps): JSX.Element {
+  const [selectedProductCardImage, setSelectedProductCardImage] = useState<string>("")
   const [selectedProduct, setSelectedProduct] = useState<IProduct | null>(null);
 
   const contextValue: SelectedProductContextData = useMemo(
     () => ({
       selectedProduct,
+      selectedProductCardImage,
       setSelectedProduct,
+      setSelectedProductCardImage,
     }),
     [selectedProduct, setSelectedProduct],
   );

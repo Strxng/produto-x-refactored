@@ -1,5 +1,5 @@
 import { colors } from "@/constants/colors"
-import { Image, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 
 const BOX_SIZE = 250;
 
@@ -49,10 +49,10 @@ const styles = StyleSheet.create({
   verticalOverlay: {
     width: "100%",
     flex: 1,
-    backgroundColor: "#00000090",
+    backgroundColor: "#00000099",
   },
   horizontalOverlay: {
-    backgroundColor: "#00000090",
+    backgroundColor: "#00000099",
     flex: 1,
   },
   square: {

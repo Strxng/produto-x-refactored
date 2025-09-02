@@ -1,71 +1,25 @@
-import { IProduct } from "@/models/Product";
-import { ViroFlexView, ViroImage, ViroText } from "@reactvision/react-viro";
+import { useMemo } from "react";
+import { ViroFlexView, ViroImage } from "@reactvision/react-viro";
+import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
+import { ViroScale } from "@reactvision/react-viro/dist/components/Types/ViroUtils";
 
-interface IARProductCardProps {
-  product: IProduct;
-}
+export const ARProductCard = () => {
+  const { selectedProduct, selectedProductCardImage } = useSelectedProductContext()
 
-export const ARProductCard = ({ product }: IARProductCardProps) => {
-  // const { userPosition } = useUserPositionContext();
+  const scale = useMemo((): ViroScale => {
+    return [1, 1, 1]
+  }, []);
 
-  // const scale = useMemo(() => {
-  //   const distance = calculateDistance3D(userPosition, {
-  //     x: product.coordX,
-  //     y: product.coordY,
-  //     z: product.coordZ,
-  //   });
-
-  //   return calculateScale(distance);
-  // }, [userPosition]);
+  const cardToDisplay = useMemo(() => {
+    return `data:image/png;base64,${selectedProductCardImage}`
+  }, [selectedProductCardImage, selectedProduct])
 
   return (
     <ViroFlexView
-      position={[0, 0, -1]}
-      height={0.4}
-      width={0.25}
+      position={[0.1, 1.3, 0]}
       transformBehaviors={"billboard"}
-      style={{
-        backgroundColor: "white",
-        borderRadius: 0.2,
-        padding: 0.02,
-        gap: 0.1,
-      }}
     >
-      <ViroImage source={{ uri: product.imagem }} style={{ flex: 1 }} />
-
-      <ViroFlexView
-        height={0.1}
-        style={{
-          width: "100%",
-          height: 10,
-          alignItems: "flex-start",
-          justifyContent: "flex-start",
-        }}
-      >
-        <ViroText
-          text={product.nome}
-          textClipMode="None"
-          textLineBreakMode="None"
-          scale={[0.1, 0.1, 0.1]}
-          style={{
-            fontFamily: "bold",
-            fontWeight: "bold",
-            fontSize: 25,
-            color: "black",
-          }}
-        />
-        <ViroText
-          text={`€ ${product.preco}`}
-          textClipMode="None"
-          textLineBreakMode="None"
-          scale={[0.1, 0.1, 0.1]}
-          style={{
-            fontSize: 20,
-            fontWeight: "700",
-            color: "#808080",
-          }}
-        />
-      </ViroFlexView>
+      <ViroImage source={{ uri: cardToDisplay }} height={0.3} width={0.23} scale={scale} />
     </ViroFlexView>
   );
 };
