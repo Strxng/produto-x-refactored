@@ -1,13 +1,13 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { ARProductCard } from "./ARProductCard";
 import { useLocalSearchParams } from "expo-router";
 import { useWorldAlignment } from "../hooks/useWorldAlignment";
 import { ICameraTransform } from "@/interfaces/CameraTransform";
+import { useUserPositionContext } from "@/contexts/UserPositionContext";
 import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
 import {
   ViroNode,
-  ViroText,
   ViroARScene,
   ViroAmbientLight,
   ViroTrackingStateConstants,
@@ -21,6 +21,7 @@ export const ARProductScene = memo(({ onReady }: ARProductSceneProps) => {
   const [ready, setReady] = useState<boolean>(false);
 
   const { selectedProduct } = useSelectedProductContext()
+  const { userPositionRef } = useUserPositionContext()
 
   const params = useLocalSearchParams()
 
@@ -28,7 +29,11 @@ export const ARProductScene = memo(({ onReady }: ARProductSceneProps) => {
     return JSON.parse(params.cameraTransform as string)
   }, [])
 
-  const { onCameraTransformUpdate, worldRef } = useWorldAlignment(cameraTransform)
+  const {
+    onCameraTransformUpdate,
+    userPosition,
+    worldRef
+  } = useWorldAlignment(cameraTransform)
 
   const onInitialized = (state: number) => {
     if (state === ViroTrackingStateConstants.TRACKING_NORMAL) {
@@ -36,6 +41,12 @@ export const ARProductScene = memo(({ onReady }: ARProductSceneProps) => {
       onReady();
     }
   };
+
+  useEffect(() => {
+    if (userPosition) {
+      userPositionRef.current = userPosition
+    }
+  }, [userPosition])
 
   return (
     <ViroARScene

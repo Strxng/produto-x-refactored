@@ -7,4 +7,5 @@ export interface IProduct {
   prateleira: number
   coord_x: number
   coord_y: number
+  coord_z: number
 }

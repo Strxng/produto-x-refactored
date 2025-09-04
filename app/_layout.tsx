@@ -14,6 +14,7 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import * as SplashScreen from "expo-splash-screen";
 
 import "react-native-reanimated";
+import { UserPositionProvider } from "@/contexts/UserPositionContext";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -46,9 +47,11 @@ export default function RootLayout() {
   return (
     <SelectedProductProvider>
       <FullLoadingProvider>
-        <RootLayoutNav />
-        <FullLoading />
-        <Toast config={toastConfig} />
+        <UserPositionProvider>
+          <RootLayoutNav />
+          <FullLoading />
+          <Toast config={toastConfig} />
+        </UserPositionProvider>
       </FullLoadingProvider>
     </SelectedProductProvider>
   );

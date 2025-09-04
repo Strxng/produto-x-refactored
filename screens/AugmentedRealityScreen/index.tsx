@@ -3,10 +3,12 @@ import { router } from "expo-router";
 import { StyleSheet, View } from "react-native"
 import { SearchProductModal } from "@/components";
 import { ARProductScene } from "./AR/ARProductScene";
-import { useModalState, useMotionGuard } from "@/hooks";
 import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext";
+import { useHapticFeedback, useModalState, useMotionGuard } from "@/hooks";
 import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
+
+import { FarProductView } from "./components/FarProductView";
 
 import Toast from "react-native-toast-message";
 
@@ -15,13 +17,20 @@ export const AugmentedRealityScreen = () => {
 
   const productsModal = useModalState()
 
+  const { vibrate } = useHapticFeedback()
   const { stopLoading } = useFullLoadingContext()
-  const { setSelectedProduct, setSelectedProductCardImage } = useSelectedProductContext()
+
+  const {
+    selectedProduct,
+    setSelectedProduct,
+    setSelectedProductCardImage
+  } = useSelectedProductContext()
 
   useMotionGuard({
     enabled: !ready,
     onExcessiveMotion: () => {
       stopLoading()
+      vibrate("medium")
       router.replace("/qrcode")
       Toast.show({
         type: "error",
@@ -48,6 +57,15 @@ export const AugmentedRealityScreen = () => {
             />
         }}
       />
+
+      {selectedProduct && (
+        <FarProductView
+          onCancel={() => {
+            setSelectedProduct(null)
+            productsModal.open()
+          }}
+        />
+      )}
 
       <SearchProductModal
         visible={productsModal.visible}
