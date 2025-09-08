@@ -1,21 +1,30 @@
 import { colors } from "@/constants/colors"
 import { useHapticFeedback } from "@/hooks"
-import { StyleSheet, Text, TouchableOpacity } from "react-native"
+
+import {
+  Text,
+  StyleSheet,
+  DimensionValue,
+  TouchableOpacity,
+  StyleProp,
+  ViewStyle
+} from "react-native"
 
 interface IButtonProps {
   text: string
   onPress: VoidFunction
   color?: "confirm" | "cancel" | "mutted"
+  style?: StyleProp<ViewStyle>
 }
 
-export const Button = ({ color = "confirm", text, onPress }: IButtonProps) => {
+export const Button = ({ color = "confirm", text, style, onPress }: IButtonProps) => {
   const { withImpact } = useHapticFeedback()
 
   const backgroundColor = color === "confirm" ? colors.buttonConfirm : color === "cancel" ? colors.buttonCancel : colors.buttonMutted
 
   return (
     <TouchableOpacity
-      style={[styles.container, { backgroundColor }]}
+      style={[styles.container, { backgroundColor }, style]}
       onPress={withImpact(onPress, "heavy")}
       activeOpacity={0.8}
     >

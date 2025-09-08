@@ -6,6 +6,7 @@ export const toastConfig = {
     return (
       <BaseToast
         {...props}
+        style={{ marginTop: 20 }}
         contentContainerStyle={{ paddingHorizontal: 15 }}
         text1Style={{
           fontSize: 15,
@@ -18,7 +19,7 @@ export const toastConfig = {
     return (
       <ErrorToast
         {...props}
-        style={{ borderLeftColor: 'red', marginTop: 20 }}
+        style={{ borderLeftColor: 'red' }}
       />
     )
   },
