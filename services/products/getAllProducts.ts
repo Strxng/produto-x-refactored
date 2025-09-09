@@ -8,7 +8,7 @@ export const getAllProducts = async () => {
       imagem: "https://propao.agilecdn.com.br/2316_1.jpg",
       preco: 12.50,
       unidade_medida: "kg",
-      prateleira: 1,
+      prateleira: 4,
       coord_x: 0.1,
       coord_y: 0.8,
       coord_z: 0,

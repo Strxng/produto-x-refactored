@@ -1,10 +1,12 @@
-import { Button } from "@/components";
-import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
-import { IImageDimensions } from "@/interfaces/ImageDimensions";
-import { Line } from "@/types/line";
-import { Canvas, Image, Rect, SkImage } from "@shopify/react-native-skia";
 import { useMemo } from "react";
-import { Alert, Dimensions, StyleSheet, View } from "react-native";
+import { Line } from "@/types/line";
+import { Button } from "@/components";
+import { colors } from "@/constants/colors";
+import { MaterialIcons } from "@expo/vector-icons";
+import { IImageDimensions } from "@/interfaces/ImageDimensions";
+import { Alert, Dimensions, StyleSheet, Text, View } from "react-native";
+import { Canvas, Image, Rect, SkImage } from "@shopify/react-native-skia";
+import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
 const { scale, height: screenHeight } = Dimensions.get("screen")
 
@@ -90,7 +92,13 @@ export const AnalyzedShelfView = ({ canvasImage, imageDimensions, lines, onPress
         )}
       </Canvas>
 
-      <View style={styles.buttonsContainer}>
+      <View style={styles.bottomContainer}>
+        <View style={styles.infoContainer}>
+          <MaterialIcons name="shelves" size={40} color={colors.textSecondary} />
+          <Text style={styles.textBold}>
+            {`O produto está na\nprateleira número ${selectedProduct?.prateleira}`}
+          </Text>
+        </View>
         <Button
           text={"Encontrei"}
           color={"confirm"}
@@ -107,11 +115,23 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     zIndex: 1,
   },
-  buttonsContainer: {
+  bottomContainer: {
     alignItems: "center",
     marginTop: "auto",
     width: "100%",
     padding: 20,
     marginBottom: 20,
-  }
+    gap: 20,
+  },
+  infoContainer: {
+    alignItems: "center",
+    width: "100%",
+    gap: 10,
+  },
+  textBold: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: colors.textSecondary,
+    textAlign: "center",
+  },
 })

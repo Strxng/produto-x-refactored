@@ -1,25 +1,27 @@
-import { Line } from "@/types/line";
 import { router } from "expo-router";
-import { Position } from "@/types/position";
 import { SearchProductModal } from "@/components";
+import { detectShelfRows } from "@/services/shelf";
 import { ARProductScene } from "./AR/ARProductScene";
 import { Skia, SkImage } from "@shopify/react-native-skia";
-import { useShelfAnalyzer } from "./hooks/useShelfAnalyzer";
 import { calculateDistance } from "./utils/calculateDistance";
 import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { IImageDimensions } from "@/interfaces/ImageDimensions";
 import { Image, Platform, StyleSheet, View } from "react-native"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useHapticFeedback, useModalState, useMotionGuard, useSteps } from "@/hooks";
+
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext";
 import { useUserPositionObserver } from "@/contexts/UserPositionContext";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
-import { useHapticFeedback, useModalState, useMotionGuard, useSteps } from "@/hooks";
+
+import { Line } from "@/types/line";
+import { Position } from "@/types/position";
 
 import { FarProductView } from "./components/FarProductView";
 import { CloseProductView } from "./components/CloseProductView";
+import { AnalyzedShelfView } from "./components/AnalyzedShelfView";
 
 import Toast from "react-native-toast-message";
-import { AnalyzedShelfView } from "./components/AnalyzedShelfView";
 
 export const AugmentedRealityScreen = () => {
   const [ready, setReady] = useState<boolean>(false)
@@ -34,7 +36,6 @@ export const AugmentedRealityScreen = () => {
   const stepController = useSteps()
 
   const { vibrate } = useHapticFeedback()
-  const { predictImage } = useShelfAnalyzer()
   const { startLoading, stopLoading } = useFullLoadingContext()
 
   const {
@@ -73,7 +74,7 @@ export const AugmentedRealityScreen = () => {
         setImageDimensions({ width: w, height: h })
       });
 
-      const res = await predictImage(imageUri);
+      const res = await detectShelfRows(imageUri);
       const imageData = await Skia.Data.fromURI(imageUri);
       const cvImage = Skia.Image.MakeImageFromEncoded(imageData);
 
