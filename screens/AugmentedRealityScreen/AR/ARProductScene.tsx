@@ -1,6 +1,6 @@
-import { memo, useEffect, useMemo, useState } from "react";
 import { ARProductCard } from "./ARProductCard";
 import { useLocalSearchParams } from "expo-router";
+import { memo, useEffect, useMemo, useState } from "react";
 import { useWorldAlignment } from "../hooks/useWorldAlignment";
 import { ICameraTransform } from "@/interfaces/CameraTransform";
 import { useUserPositionContext } from "@/contexts/UserPositionContext";
@@ -32,7 +32,7 @@ export const ARProductScene = memo(({ onReady }: ARProductSceneProps) => {
   const {
     onCameraTransformUpdate,
     userPosition,
-    worldRef
+    worldRef,
   } = useWorldAlignment(cameraTransform)
 
   const onInitialized = (state: number) => {

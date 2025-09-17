@@ -1,1 +1,1 @@
-export type Position = [number, number, number]
+export type Position = [number, number, number] // x, y, z

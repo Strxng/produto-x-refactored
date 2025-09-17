@@ -101,11 +101,11 @@ export const useQRCodeValidator = ({ onScanCorrectly }: IQRCodeValidorParams) =>
 
     const [position, rotation] = transforms.split(";")
     const [x, y, z] = position.split(",").map(Number)
-    const [pitch, yaw, roll] = rotation.split(",").map(Number)
+    const [roll, pitch, yaw] = rotation.split(",").map(Number)
 
     onScanCorrectly({
       position: [x, y, z],
-      rotation: [pitch, yaw, roll]
+      rotation: [roll, pitch, yaw]
     })
   }, [])
 

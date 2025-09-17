@@ -1,113 +1,129 @@
 import { useCallback, useRef, useState } from "react";
 import { ICameraTransform } from "@/interfaces/CameraTransform";
-import { Position } from "@/types/position";
 
-function normalizeAngle(a: number) {
-  let x = ((a + 180) % 360 + 360) % 360; // [0..360)
-  if (x > 180) x -= 360; // [-180..180)
-  return x;
-}
+type Vec3 = [number, number, number];
+type Mat3 = [number, number, number, number, number, number, number, number, number];
 
-function subEuler(current: Position, desired: Position) {
-  return [
-    normalizeAngle(current[0] - desired[0]),
-    normalizeAngle(current[1] - desired[1]),
-    normalizeAngle(current[2] - desired[2]),
-  ] as Position;
-}
-
-const deg2rad = (d: number) => (d * Math.PI) / 180;
+const d2r = (d: number) => (d * Math.PI) / 180;
+const r2d = (r: number) => (r * 180) / Math.PI;
 
 /**
- * Aplica rotação Euler (pitch,x -> yaw,y -> roll,z) a um vetor.
- * Esta ordem casa com o que o Viro expõe em rotation [pitch, yaw, roll].
+ * Convenção **PYR** (pitch, yaw, roll) == (X, Y, Z)
+ * Matriz de rotação composta como: R = Rz(roll) · Ry(yaw) · Rx(pitch)
+ * (aplica primeiro Rx, depois Ry, depois Rz)
  */
-function rotateVecEuler(rotDeg: Position, v: Position): Position {
-  const [pitch, yaw, roll] = rotDeg.map(deg2rad) as Position;
+function pyrToMat([pitch, yaw, roll]: Vec3): Mat3 {
+  const p = d2r(pitch), y = d2r(yaw), r = d2r(roll);
+  const cp = Math.cos(p), sp = Math.sin(p);
+  const cy = Math.cos(y), sy = Math.sin(y);
+  const cr = Math.cos(r), sr = Math.sin(r);
 
-  // Rx
-  const v1x = v[0];
-  const v1y = v[1] * Math.cos(pitch) - v[2] * Math.sin(pitch);
-  const v1z = v[1] * Math.sin(pitch) + v[2] * Math.cos(pitch);
+  // Rx(p)
+  // Ry(y)
+  // Rz(r)  → R = Rz * Ry * Rx
+  const R00 = cr * cy;
+  const R01 = cr * sy * sp - sr * cp;
+  const R02 = cr * sy * cp + sr * sp;
 
-  // Ry
-  const v2x = v1z * Math.sin(yaw) + v1x * Math.cos(yaw);
-  const v2y = v1y;
-  const v2z = v1z * Math.cos(yaw) - v1x * Math.sin(yaw);
+  const R10 = sr * cy;
+  const R11 = sr * sy * sp + cr * cp;
+  const R12 = sr * sy * cp - cr * sp;
 
-  // Rz
-  const v3x = v2x * Math.cos(roll) - v2y * Math.sin(roll);
-  const v3y = v2x * Math.sin(roll) + v2y * Math.cos(roll);
-  const v3z = v2z;
+  const R20 = -sy;
+  const R21 = cy * sp;
+  const R22 = cy * cp;
 
-  return [v3x, v3y, v3z];
+  return [R00, R01, R02, R10, R11, R12, R20, R21, R22];
 }
 
-/** Inversa da rotação Euler acima (equivalente a usar [-pitch, -yaw, -roll]). */
-function inverseRotateVecEuler(rotDeg: Position, v: Position): Position {
-  return rotateVecEuler([-rotDeg[0], -rotDeg[1], -rotDeg[2]], v);
+function matT(R: Mat3): Mat3 {
+  return [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]];
+}
+
+function matMul(A: Mat3, B: Mat3): Mat3 {
+  return [
+    A[0] * B[0] + A[1] * B[3] + A[2] * B[6],
+    A[0] * B[1] + A[1] * B[4] + A[2] * B[7],
+    A[0] * B[2] + A[1] * B[5] + A[2] * B[8],
+
+    A[3] * B[0] + A[4] * B[3] + A[5] * B[6],
+    A[3] * B[1] + A[4] * B[4] + A[5] * B[7],
+    A[3] * B[2] + A[4] * B[5] + A[5] * B[8],
+
+    A[6] * B[0] + A[7] * B[3] + A[8] * B[6],
+    A[6] * B[1] + A[7] * B[4] + A[8] * B[7],
+    A[6] * B[2] + A[7] * B[5] + A[8] * B[8],
+  ];
+}
+
+function matVec(R: Mat3, v: Vec3): Vec3 {
+  return [
+    R[0] * v[0] + R[1] * v[1] + R[2] * v[2],
+    R[3] * v[0] + R[4] * v[1] + R[5] * v[2],
+    R[6] * v[0] + R[7] * v[1] + R[8] * v[2],
+  ];
+}
+
+/** Converte matriz → PYR, consistente com R = Rz · Ry · Rx */
+function matToPYR(R: Mat3): Vec3 {
+  // Derivação para essa fatoração:
+  // pitch = atan2(-R21, R22)
+  // yaw   = asin(-R20)
+  // roll  = atan2(-R10, R00)
+  const pitch = Math.atan2(-R[7], R[8]);
+  const yaw = Math.asin(-R[6]);
+  const roll = Math.atan2(-R[3], R[0]);
+  return [r2d(pitch), r2d(yaw), r2d(roll)];
 }
 
 /**
- * Hook que alinha o "mundo AR" de acordo com uma pose inicial desejada (vinda do QR)
- * e também expõe a posição atual do usuário no frame do QR.
- *
- * Retornos:
- *  - worldRef: ref para o <ViroNode> pai (onde aplicamos os offsets)
- *  - onCameraTransformUpdate: passe ao <ViroARScene>
- *  - userPosition: [x,y,z] do usuário no frame do QR (metros). null antes do alinhamento.
+ * Hook: alinha o mundo com base na pose desejada da CÂMERA (em **PYR**) e retorna userPosition (no frame desejado).
+ * desiredPose: { position: [x,y,z], rotation: [pitch,yaw,roll] }
  */
 export function useWorldAlignment(desiredPose: ICameraTransform) {
   const worldRef = useRef<any>(null);
   const [aligned, setAligned] = useState(false);
 
-  // offsets realmente aplicados no nó "world"
-  const [worldOffsetPos, setWorldOffsetPos] = useState<Position>([0, 0, 0]);
-  const [worldOffsetRot, setWorldOffsetRot] = useState<Position>([0, 0, 0]);
-
-  // posição do usuário no frame do QR (atualizada após o alinhamento)
-  const [userPosition, setUserPosition] = useState<Position | null>(null);
+  const [worldOffsetPos, setWorldOffsetPos] = useState<Vec3>([0, 0, 0]);
+  const [worldOffsetRot, setWorldOffsetRot] = useState<Vec3>([0, 0, 0]); // PYR
+  const [userPosition, setUserPosition] = useState<Vec3 | null>(null);
 
   const onCameraTransformUpdate = useCallback((ev: any) => {
-    const currentPos = ev?.cameraTransform?.position as Position | undefined;
-    const currentRot = ev?.cameraTransform?.rotation as Position | undefined;
-    if (!currentPos) return;
+    const pN = ev?.cameraTransform?.position as Vec3 | undefined;
+    const pyrN = ev?.cameraTransform?.rotation as Vec3 | undefined; // [pitch,yaw,roll]
+    if (!pN) return;
 
-    // 1) Alinha o "mundo" uma única vez
     if (!aligned) {
-      const offsetPos: Position = [
-        currentPos[0] - desiredPose.position[0],
-        currentPos[1] - desiredPose.position[1],
-        currentPos[2] - desiredPose.position[2],
-      ];
+      // Pose desejada da CÂMERA (vinda do QR já em **PYR**):
+      const pD = desiredPose.position as Vec3;
+      const RD = pyrToMat((desiredPose.rotation ?? [0, 0, 0]) as Vec3);
 
-      let offsetRot: Position = [0, 0, 0];
-      if (desiredPose.rotation && currentRot) {
-        offsetRot = subEuler(currentRot as Position, desiredPose.rotation as Position);
-      }
+      // Pose atual da CÂMERA no frame AR
+      const RN = pyrN ? pyrToMat(pyrN) : pyrToMat([0, 0, 0]);
 
-      worldRef.current?.setNativeProps?.({
-        position: offsetPos,
-        rotation: offsetRot,
-      });
+      // Alinhamento rígido: Rw = Rn * RD^T ; tw = pN - Rw * pD
+      const RW = matMul(RN, matT(RD));
+      const RWpD = matVec(RW, pD);
+      const tW: Vec3 = [pN[0] - RWpD[0], pN[1] - RWpD[1], pN[2] - RWpD[2]];
 
-      setWorldOffsetPos(offsetPos);
-      setWorldOffsetRot(offsetRot);
+      const pyrW = matToPYR(RW);
+
+      worldRef.current?.setNativeProps?.({ position: tW, rotation: pyrW });
+      setWorldOffsetPos(tW);
+      setWorldOffsetRot(pyrW);
       setAligned(true);
-      // não dá return aqui: já podemos calcular a posição do usuário neste frame usando os offsets aplicados
+      // segue para calcular userPosition já no primeiro frame
     }
 
-    // 2) Converte pose da câmera do frame nativo (N) para o frame do QR (Q):
-    //    p_Q = R_W^{-1} * (p_N - t_W)
-    if (aligned) {
-      const pNminusT: Position = [
-        currentPos[0] - worldOffsetPos[0],
-        currentPos[1] - worldOffsetPos[1],
-        currentPos[2] - worldOffsetPos[2],
-      ];
-      const pQ = inverseRotateVecEuler(worldOffsetRot, pNminusT);
-      setUserPosition(pQ);
-    }
+    // p_user (no frame desejado) = RW^T * (pN - tW)
+    const pNminusT: Vec3 = [
+      pN[0] - worldOffsetPos[0],
+      pN[1] - worldOffsetPos[1],
+      pN[2] - worldOffsetPos[2],
+    ];
+    const RW = pyrToMat(worldOffsetRot);
+    const pQ = matVec(matT(RW), pNminusT);
+    setUserPosition(pQ);
   }, [aligned, desiredPose.position, desiredPose.rotation, worldOffsetPos, worldOffsetRot]);
 
   return { worldRef, onCameraTransformUpdate, userPosition };
