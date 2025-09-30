@@ -1,9 +1,11 @@
 import { Input } from "../Input";
+import { useDebounce } from "@/hooks";
+import { useMemo, useState } from "react";
 import { Feather } from "@expo/vector-icons"
 import { IProduct } from "@/models/Product";
 import { colors } from "@/constants/colors";
+import { useQuery } from "@tanstack/react-query";
 import { getAllProducts } from "@/services/products";
-import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "./components/ProductCard";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
@@ -24,15 +26,25 @@ interface ISearchProductModalProps {
 
 export const SearchProductModal = ({ visible, onPressProduct }: ISearchProductModalProps) => {
   const [search, setSearch] = useState<string>("")
-  const [products, setProducts] = useState<IProduct[]>([]);
+  const debouncedSearch = useDebounce({
+    debounceTime: 500,
+    value: search
+  })
+
+  const { data } = useQuery({
+    queryKey: ["produtcs", debouncedSearch],
+    queryFn: () => getAllProducts(debouncedSearch)
+  })
 
   const productsToShow = useMemo(() => {
-    if (products.length % 2 !== 0) {
-      return [...products, null]
+    if (!data?.length) return []
+
+    if (data.length % 2 !== 0) {
+      return [...data, null]
     } else {
-      return products
+      return data
     }
-  }, [products])
+  }, [data])
 
   const renderItem: ListRenderItem<IProduct | null> = ({ item, index }) => {
     return (
@@ -46,12 +58,6 @@ export const SearchProductModal = ({ visible, onPressProduct }: ISearchProductMo
       </Animated.View>
     );
   };
-
-  useEffect(() => {
-    getAllProducts().then((products) => {
-      setProducts(products);
-    });
-  }, []);
 
   return (
     <Modal visible={visible}>

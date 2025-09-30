@@ -49,6 +49,17 @@
           "cameraPermissionText": "Produto X precisa de acesso à sua Câmera",
           "enableCodeScanner": true
         }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": [
+            "peripheral",
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "Permitir Produto X conectar com dispositivos Bluetooth"
+        }
       ]
     ],
     "experiments": {

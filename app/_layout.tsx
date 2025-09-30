@@ -5,7 +5,10 @@ import { FullLoading } from "@/components";
 import { colors } from "@/constants/colors";
 import { toastConfig } from "@/configs/toast";
 import { useAppStateObserver } from "@/hooks";
+import { queryClient } from "@/configs/query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { FullLoadingProvider } from "@/contexts/FullLoadingContext";
+import { UserPositionProvider } from "@/contexts/UserPositionContext";
 import { SelectedProductProvider } from "@/contexts/SelectedProductContext";
 
 import Toast from "react-native-toast-message";
@@ -14,7 +17,6 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import * as SplashScreen from "expo-splash-screen";
 
 import "react-native-reanimated";
-import { UserPositionProvider } from "@/contexts/UserPositionContext";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -47,11 +49,13 @@ export default function RootLayout() {
   return (
     <SelectedProductProvider>
       <FullLoadingProvider>
-        <UserPositionProvider>
-          <RootLayoutNav />
-          <FullLoading />
-          <Toast config={toastConfig} />
-        </UserPositionProvider>
+        <QueryClientProvider client={queryClient}>
+          <UserPositionProvider>
+            <RootLayoutNav />
+            <FullLoading />
+            <Toast config={toastConfig} />
+          </UserPositionProvider>
+        </QueryClientProvider>
       </FullLoadingProvider>
     </SelectedProductProvider>
   );
