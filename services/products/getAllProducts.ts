@@ -1,7 +1,8 @@
+import { apiBaseUrl } from "@/configs/environment";
 import { IProduct } from "@/models/Product";
 
 export const getAllProducts = async (search: string) => {
-  let url = "http://192.168.1.69:8000/products?"
+  let url = `${apiBaseUrl}/products?`
 
   if (search) {
     url += new URLSearchParams({

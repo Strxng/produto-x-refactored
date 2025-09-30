@@ -1,3 +1,5 @@
+import { apiBaseUrl } from "@/configs/environment";
+
 export const detectShelfRows = async (imageUri: string) => {
   const formData = new FormData() as any;
 
@@ -7,7 +9,7 @@ export const detectShelfRows = async (imageUri: string) => {
     type: "image/png",
   });
 
-  const response = await fetch("http://192.168.1.69:8000/predict", {
+  const response = await fetch(`${apiBaseUrl}/predict`, {
     method: "POST",
     body: formData,
     headers: {
