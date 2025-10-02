@@ -2,20 +2,17 @@ import { router } from "expo-router";
 import { SearchProductModal } from "@/components";
 import { detectShelfRows } from "@/services/shelf";
 import { ARProductScene } from "./AR/ARProductScene";
+import { useCallback, useRef, useState } from "react";
 import { Skia, SkImage } from "@shopify/react-native-skia";
-import { calculateDistance } from "./utils/calculateDistance";
 import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { IImageDimensions } from "@/interfaces/ImageDimensions";
 import { Image, Platform, StyleSheet, View } from "react-native"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHapticFeedback, useModalState, useMotionGuard, useSteps } from "@/hooks";
 
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext";
-import { useUserPositionObserver } from "@/contexts/UserPositionContext";
 import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
 import { Line } from "@/types/line";
-import { Position } from "@/types/position";
 
 import { FarProductView } from "./components/FarProductView";
 import { CloseProductView } from "./components/CloseProductView";
@@ -43,20 +40,6 @@ export const AugmentedRealityScreen = () => {
     setSelectedProduct,
     setSelectedProductCardImage
   } = useSelectedProductContext()
-
-  const userPosition = useUserPositionObserver({
-    interval: 100,
-  })
-
-  const distance = useMemo(() => {
-    if (!selectedProduct) return 0
-    const productPosition: Position = [
-      selectedProduct.coord_x,
-      selectedProduct.coord_y,
-      selectedProduct.coord_z
-    ]
-    return calculateDistance(userPosition, productPosition)
-  }, [userPosition, selectedProduct])
 
   const handleAnalyze = useCallback(async () => {
     try {
@@ -102,13 +85,6 @@ export const AugmentedRealityScreen = () => {
     }
   })
 
-  useEffect(() => {
-    if (selectedProduct && distance < 2 && stepController.step === 1) {
-      stepController.nextStep()
-      vibrate("medium")
-    }
-  }, [selectedProduct, distance, stepController])
-
   return (
     <View style={styles.screen}>
       <ViroARSceneNavigator
@@ -130,6 +106,7 @@ export const AugmentedRealityScreen = () => {
 
       {selectedProduct && stepController.step === 1 && (
         <FarProductView
+          onGetClose={() => stepController.nextStep()}
           onCancel={() => {
             setSelectedProduct(null)
             productsModal.open()

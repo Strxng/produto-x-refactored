@@ -14,8 +14,8 @@ export const ARProductCard = () => {
     interval: 100
   })
 
-  const scale = useMemo((): ViroScale => {
-    if (!selectedProduct) return [1, 1, 1]
+  const distance = useMemo(() => {
+    if (!selectedProduct) return 0
 
     const productPosition: Position = [
       selectedProduct.coord_x,
@@ -23,18 +23,21 @@ export const ARProductCard = () => {
       selectedProduct.coord_z
     ]
 
-    const distance = calculateDistance(userPosition, productPosition)
+    return calculateDistance(userPosition, productPosition)
+  }, [userPosition, selectedProduct])
 
+  const scale = useMemo((): ViroScale => {
     const scaleNumber = calculateScale(distance)
-
     return [scaleNumber, scaleNumber, scaleNumber]
-  }, [selectedProduct, userPosition]);
+  }, [selectedProduct, userPosition, distance]);
 
   const cardToDisplay = useMemo(() => {
     return `data:image/png;base64,${selectedProductCardImage}`
   }, [selectedProductCardImage, selectedProduct])
 
   if (!selectedProduct) return null
+
+  if (distance <= 2) return null
 
   return (
     <ViroFlexView

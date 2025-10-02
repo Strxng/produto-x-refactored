@@ -1,16 +1,45 @@
 import { Button } from "@/components"
+import { Position } from "@/types/position"
 import { colors } from "@/constants/colors"
-import { DistanceCard } from "./DistanceCard"
+import { useEffect, useMemo, useState } from "react"
 import { MaterialCommunityIcons } from "@expo/vector-icons"
+import { calculateDistance } from "../utils/calculateDistance"
 import { SafeAreaView, StyleSheet, Text, View } from "react-native"
+import { useUserPositionObserver } from "@/contexts/UserPositionContext"
 import { useSelectedProductContext } from "@/contexts/SelectedProductContext"
 
 interface IFarProductViewProps {
   onCancel: VoidFunction
+  onGetClose: VoidFunction
 }
 
-export const FarProductView = ({ onCancel }: IFarProductViewProps) => {
+export const FarProductView = ({ onCancel, onGetClose }: IFarProductViewProps) => {
+  const [callClose, setCallClose] = useState<boolean>(false)
+
   const { selectedProduct } = useSelectedProductContext()
+
+  const userPosition = useUserPositionObserver({
+    interval: 100,
+  })
+
+  const distance = useMemo(() => {
+    if (!selectedProduct) return 0
+
+    const productPosition: Position = [
+      selectedProduct.coord_x,
+      selectedProduct.coord_y,
+      selectedProduct.coord_z
+    ]
+
+    return calculateDistance(userPosition, productPosition)
+  }, [userPosition, selectedProduct])
+
+  useEffect(() => {
+    if (distance <= 2 && !callClose) {
+      setCallClose(true)
+      onGetClose()
+    }
+  }, [distance, callClose])
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -18,7 +47,9 @@ export const FarProductView = ({ onCancel }: IFarProductViewProps) => {
         <View style={styles.topContainer}>
           <Text style={styles.text}>Produto selecionado:</Text>
           <Text style={styles.textBold} numberOfLines={1}>{selectedProduct?.nome}</Text>
-          <DistanceCard />
+          <View style={styles.distanceContainer}>
+            <Text>{`${distance.toFixed(1)} metros`}</Text>
+          </View>
         </View>
 
         <View style={styles.bottomContainer}>
@@ -78,5 +109,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.textSecondary,
     textAlign: "center",
+  },
+  distanceContainer: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: colors.backdrop,
+    borderRadius: 10,
   }
 })

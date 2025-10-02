@@ -3,7 +3,6 @@ export interface IProduct {
   nome: string
   imagem: string
   preco: number
-  unidade_medida: string
   prateleira: number
   coord_x: number
   coord_y: number

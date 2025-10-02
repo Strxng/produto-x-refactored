@@ -1,15 +1,15 @@
-import { ARProductCard } from "./ARProductCard";
+import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
+import { useUserPositionContext } from "@/contexts/UserPositionContext";
+import { ICameraTransform } from "@/interfaces/CameraTransform";
 import { useLocalSearchParams } from "expo-router";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useWorldAlignment } from "../hooks/useWorldAlignment";
-import { ICameraTransform } from "@/interfaces/CameraTransform";
-import { useUserPositionContext } from "@/contexts/UserPositionContext";
-import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
+import { ARProductCard } from "./ARProductCard";
 
 import {
-  ViroNode,
   ViroARScene,
   ViroAmbientLight,
+  ViroNode,
   ViroTrackingStateConstants,
 } from "@reactvision/react-viro";
 
@@ -17,7 +17,7 @@ interface ARProductSceneProps {
   onReady: () => void;
 }
 
-export const ARProductScene = memo(({ onReady }: ARProductSceneProps) => {
+export const ARProductScene = ({ onReady }: ARProductSceneProps) => {
   const [ready, setReady] = useState<boolean>(false);
 
   const { selectedProduct } = useSelectedProductContext()
@@ -59,4 +59,4 @@ export const ARProductScene = memo(({ onReady }: ARProductSceneProps) => {
       </ViroNode>
     </ViroARScene>
   );
-});
+}
