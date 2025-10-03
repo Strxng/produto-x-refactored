@@ -1,10 +1,10 @@
-import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
-import { useUserPositionContext } from "@/contexts/UserPositionContext";
-import { ICameraTransform } from "@/interfaces/CameraTransform";
-import { useLocalSearchParams } from "expo-router";
-import { memo, useEffect, useMemo, useState } from "react";
-import { useWorldAlignment } from "../hooks/useWorldAlignment";
 import { ARProductCard } from "./ARProductCard";
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import { useWorldAlignment } from "../hooks/useWorldAlignment";
+import { ICameraTransform } from "@/interfaces/CameraTransform";
+import { useUserPositionContext } from "@/contexts/UserPositionContext";
+import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 
 import {
   ViroARScene,

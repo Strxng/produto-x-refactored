@@ -6,9 +6,11 @@ import { ViroFlexView, ViroImage } from "@reactvision/react-viro";
 import { useUserPositionObserver } from "@/contexts/UserPositionContext";
 import { useSelectedProductContext } from "@/contexts/SelectedProductContext";
 import { ViroScale } from "@reactvision/react-viro/dist/components/Types/ViroUtils";
+import { useAugmentedRealityContext } from "@/contexts/AgumentedRealityContext";
 
 export const ARProductCard = () => {
   const { selectedProduct, selectedProductCardImage } = useSelectedProductContext()
+  const { analyzing } = useAugmentedRealityContext()
 
   const userPosition = useUserPositionObserver({
     interval: 100
@@ -37,7 +39,7 @@ export const ARProductCard = () => {
 
   if (!selectedProduct) return null
 
-  if (distance <= 2) return null
+  if (analyzing) return null
 
   return (
     <ViroFlexView
