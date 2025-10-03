@@ -6,7 +6,8 @@ import { useCallback, useRef, useState } from "react";
 import { Skia, SkImage } from "@shopify/react-native-skia";
 import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { IImageDimensions } from "@/interfaces/ImageDimensions";
-import { Image, Platform, StyleSheet, View } from "react-native"
+import { useAugmentedRealityContext } from "@/contexts/AgumentedRealityContext";
+import { Image, InteractionManager, Platform, StyleSheet, View } from "react-native"
 import { useHapticFeedback, useModalState, useMotionGuard, useSteps } from "@/hooks";
 
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext";
@@ -34,6 +35,7 @@ export const AugmentedRealityScreen = () => {
 
   const { vibrate } = useHapticFeedback()
   const { startLoading, stopLoading } = useFullLoadingContext()
+  const { setAnalyzing } = useAugmentedRealityContext()
 
   const {
     selectedProduct,
@@ -41,9 +43,21 @@ export const AugmentedRealityScreen = () => {
     setSelectedProductCardImage
   } = useSelectedProductContext()
 
+  const wait = (ms: number) => new Promise(res => setTimeout(res, ms));
+  const nextFrame = () => new Promise<void>(res => requestAnimationFrame(() => res()));
+  const settleUI = async () => {
+    await InteractionManager.runAfterInteractions();
+    await nextFrame();
+    await nextFrame();
+    await wait(16);
+  };
+
   const handleAnalyze = useCallback(async () => {
     try {
+      setAnalyzing(true)
       startLoading("Analizando imagem");
+
+      await settleUI();
 
       const { url } = await arRef.current?._takeScreenshot(
         "shelf-ar-image",
@@ -67,6 +81,7 @@ export const AugmentedRealityScreen = () => {
       setScreenshot("");
       setLines([]);
     } finally {
+      setAnalyzing(false)
       stopLoading();
     }
   }, [startLoading, stopLoading]);
