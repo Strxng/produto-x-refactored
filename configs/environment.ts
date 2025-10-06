@@ -1,1 +1,1 @@
-export const apiBaseUrl = "http://172.20.10.5:8000"
+export const apiBaseUrl = "http://192.168.1.71:8000"

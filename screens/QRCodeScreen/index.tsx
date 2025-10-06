@@ -1,5 +1,6 @@
 import { router } from "expo-router"
 import { StyleSheet, View } from "react-native"
+import { useConfigsContext } from "@/contexts/ConfigsContext"
 import { useQRCodeValidator } from "./hooks/useQRCodeValidator"
 import { QRCodeSquareView } from "./components/QRCodeSquareView"
 import { useFullLoadingContext } from "@/contexts/FullLoadingContext"
@@ -7,12 +8,13 @@ import { Camera, useCameraDevice, useCodeScanner } from "react-native-vision-cam
 
 export const QRCodeScreen = () => {
   const { startLoading } = useFullLoadingContext()
+  const { calibrating } = useConfigsContext()
 
   const { scanEnabled, onQrCodeScanned } = useQRCodeValidator({
     onScanCorrectly: (cameraTransform) => {
       startLoading("Inicializando a Realidade Aumentada\nNão mova a câmera")
       router.replace({
-        pathname: "/augmented-reality",
+        pathname: calibrating ? "/calibrate" : "/augmented-reality",
         params: {
           cameraTransform: JSON.stringify(cameraTransform)
         }

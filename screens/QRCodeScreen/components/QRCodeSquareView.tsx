@@ -1,9 +1,27 @@
 import { colors } from "@/constants/colors"
+import { useConfigsContext } from "@/contexts/ConfigsContext";
+import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native"
 
 const BOX_SIZE = 250;
 
 export const QRCodeSquareView = () => {
+  const { calibrating } = useConfigsContext()
+
+  const texts = useMemo(() => {
+    if (calibrating) {
+      return {
+        top: "Vamos te ajudar a\ncalibrar a posição do produto",
+        bottom: "Leia o QRCode para liberar a\npesquisa e selecionar\num produto",
+      }
+    } else {
+      return {
+        top: "Vamos te ajudar a\nencontrar o produto desejado",
+        bottom: "Leia o QRCode para liberar a\npesquisa por produtos",
+      }
+    }
+  }, [calibrating])
+
   return (
     <View style={styles.container}>
       {/* Overlay */}
@@ -23,11 +41,11 @@ export const QRCodeSquareView = () => {
       <View style={styles.textContainer}>
         <Text style={styles.smallText}>Olá!</Text>
         <Text style={styles.largeText}>
-          {"Vamos te ajudar a\nencontrar o produto desejado"}
+          {texts.top}
         </Text>
       </View>
       <Text style={styles.largeText}>
-        {"Leia o QRCode para liberar a\npesquisa por produtos"}
+        {texts.bottom}
       </Text>
     </View>
   );

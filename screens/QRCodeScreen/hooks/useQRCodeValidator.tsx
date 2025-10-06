@@ -70,7 +70,7 @@ export const useQRCodeValidator = ({ onScanCorrectly }: IQRCodeValidorParams) =>
     const isCloseToCenter = isCloseEnough(qrcodeMiddlePoints, screenMiddlePoints, 20)
     const isCloseToSize = qrcodeHeight > BOX_SIZE - 20 && qrcodeHeight < BOX_SIZE
 
-    if (isCloseToCenter && isCloseToSize) {
+    if (true && isCloseToSize) {
       return true
     } else {
       return false

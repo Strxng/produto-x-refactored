@@ -32,7 +32,7 @@ export const SearchProductModal = ({ visible, onPressProduct }: ISearchProductMo
   })
 
   const { data } = useQuery({
-    queryKey: ["produtcs", debouncedSearch],
+    queryKey: ["products", debouncedSearch],
     queryFn: () => getAllProducts(debouncedSearch)
   })
 
