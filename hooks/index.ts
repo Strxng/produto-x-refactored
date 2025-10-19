@@ -1,6 +1,6 @@
 export * from "./useHapticFeedback"
 export * from "./useModalState"
-export * from "./useAppStateObserver"
+export * from "./useAppStateGuard"
 export * from "./useMotionGuard"
 export * from "./useSteps"
 export * from "./useBeaconsObserver"

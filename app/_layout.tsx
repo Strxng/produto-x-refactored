@@ -4,7 +4,7 @@ import { useFonts } from "expo-font";
 import { FullLoading } from "@/components";
 import { colors } from "@/constants/colors";
 import { toastConfig } from "@/configs/toast";
-import { useAppStateObserver } from "@/hooks";
+import { useAppStateGuard } from "@/hooks";
 import { queryClient } from "@/configs/query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ConfigsProvider } from "@/contexts/ConfigsContext";
@@ -68,7 +68,7 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
-  useAppStateObserver()
+  useAppStateGuard()
 
   return (
     <Stack screenOptions={{

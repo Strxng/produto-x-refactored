@@ -25,7 +25,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.setegraus.iambiblia"
     },
     "web": {
       "bundler": "metro",
@@ -59,6 +60,19 @@
             "central"
           ],
           "bluetoothAlwaysPermission": "Permitir Produto X conectar com dispositivos Bluetooth"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35,
+            "buildToolsVersion": "35.0.0"
+          },
+          "ios": {
+            "deploymentTarget": "18.0"
+          }
         }
       ]
     ],

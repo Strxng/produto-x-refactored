@@ -3,7 +3,7 @@ import { SearchProductModal } from "@/components";
 import { detectShelfRows } from "@/services/shelf";
 import { ARProductScene } from "./AR/ARProductScene";
 import { useCallback, useRef, useState } from "react";
-import { Skia, SkImage } from "@shopify/react-native-skia";
+import { ImageFormat, makeImageFromView, Path, Skia, SkImage } from "@shopify/react-native-skia";
 import { ViroARSceneNavigator } from "@reactvision/react-viro"
 import { IImageDimensions } from "@/interfaces/ImageDimensions";
 import { useAugmentedRealityContext } from "@/contexts/AgumentedRealityContext";
@@ -20,6 +20,9 @@ import { CloseProductView } from "./components/CloseProductView";
 import { AnalyzedShelfView } from "./components/AnalyzedShelfView";
 
 import Toast from "react-native-toast-message";
+import ViewShot, { captureRef } from "react-native-view-shot";
+
+import { Directory, File, Paths, } from 'expo-file-system';
 
 export const AugmentedRealityScreen = () => {
   const [ready, setReady] = useState<boolean>(false)
@@ -29,13 +32,14 @@ export const AugmentedRealityScreen = () => {
   const [lines, setLines] = useState<Line[] | null>(null)
 
   const arRef = useRef<ViroARSceneNavigator>(null)
+  const viewShotRef = useRef(null);
 
   const productsModal = useModalState()
   const stepController = useSteps()
 
   const { vibrate } = useHapticFeedback()
   const { startLoading, stopLoading } = useFullLoadingContext()
-  const { setAnalyzing } = useAugmentedRealityContext()
+  const { setAnalyzing, analyzing } = useAugmentedRealityContext()
 
   const {
     selectedProduct,
@@ -46,45 +50,64 @@ export const AugmentedRealityScreen = () => {
   const wait = (ms: number) => new Promise(res => setTimeout(res, ms));
   const nextFrame = () => new Promise<void>(res => requestAnimationFrame(() => res()));
   const settleUI = async () => {
-    await InteractionManager.runAfterInteractions();
     await nextFrame();
     await nextFrame();
     await wait(16);
   };
 
+  const resetInteractions = useCallback(() => {
+    setLines(null)
+    setScreenshot(null)
+    setCanvasImage(null)
+    setImageDimensions(null)
+    setSelectedProduct(null)
+    stepController.reset()
+    productsModal.open()
+  }, [stepController, productsModal])
+
   const handleAnalyze = useCallback(async () => {
     try {
       setAnalyzing(true)
       startLoading("Analizando imagem");
-
       await settleUI();
 
-      const { url } = await arRef.current?._takeScreenshot(
-        "shelf-ar-image",
-        false
-      );
+      let imageUrl = ""
+      const imageName = "shelf"
 
-      const imageUri = Platform.OS === "ios" ? `file://${url}` : url;
-      setScreenshot(imageUri);
+      if (Platform.OS === "android") {
+        const image = await makeImageFromView(viewShotRef)
+        const base64 = image?.encodeToBase64(ImageFormat.PNG) ?? ""
+        const file = new File(Paths.cache, imageName)
+        file.write(base64!, { encoding: "base64" })
+        imageUrl = file.uri
+      } else {
+        const { url } = await arRef.current?.arSceneNavigator.takeScreenshot(imageName, false)
+        imageUrl = `file://${url}`
+      }
 
-      Image.getSize(imageUri, (w, h) => {
+      setScreenshot(imageUrl)
+
+      Image.getSize(imageUrl, (w, h) => {
         setImageDimensions({ width: w, height: h })
       });
 
-      const res = await detectShelfRows(imageUri);
-      const imageData = await Skia.Data.fromURI(imageUri);
+      console.log({ imageUrl })
+
+      const res = await detectShelfRows(imageUrl, `${imageName}.png`);
+      const imageData = await Skia.Data.fromURI(imageUrl);
       const cvImage = Skia.Image.MakeImageFromEncoded(imageData);
 
       setCanvasImage(cvImage);
       setLines(res.lines);
     } catch (error) {
+      console.log(error)
       setScreenshot("");
       setLines([]);
     } finally {
       setAnalyzing(false)
       stopLoading();
     }
-  }, [startLoading, stopLoading]);
+  }, [])
 
   useMotionGuard({
     enabled: !ready,
@@ -100,43 +123,40 @@ export const AugmentedRealityScreen = () => {
     }
   })
 
+  console.log({ lines, imageDimensions, canvasImage })
+
   return (
     <View style={styles.screen}>
-      <ViroARSceneNavigator
-        ref={arRef}
-        style={styles.flex}
-        initialScene={{
-          scene: () =>
-            <ARProductScene
-              onReady={() => {
-                setReady(true)
-                stopLoading()
-                setTimeout(() => {
-                  productsModal.open()
-                }, 300);
-              }}
-            />
-        }}
-      />
+      <View collapsable={false} style={styles.screen} ref={viewShotRef}>
+        <ViroARSceneNavigator
+          ref={arRef}
+          style={styles.flex}
+          initialScene={{
+            scene: () =>
+              <ARProductScene
+                onReady={() => {
+                  setReady(true)
+                  stopLoading()
+                  setTimeout(() => {
+                    productsModal.open()
+                  }, 300);
+                }}
+              />
+          }}
+        />
+      </View>
 
       {selectedProduct && stepController.step === 1 && (
         <FarProductView
           onGetClose={() => stepController.nextStep()}
-          onCancel={() => {
-            setSelectedProduct(null)
-            productsModal.open()
-          }}
+          onCancel={resetInteractions}
         />
       )}
 
-      {selectedProduct && stepController.step === 2 && (
+      {selectedProduct && stepController.step === 2 && !analyzing && (
         <CloseProductView
           onPressConfirm={handleAnalyze}
-          onPressBack={() => {
-            setSelectedProduct(null)
-            stepController.previousStep()
-            productsModal.open()
-          }}
+          onPressBack={resetInteractions}
         />
       )}
 
@@ -151,15 +171,7 @@ export const AugmentedRealityScreen = () => {
           lines={lines}
           canvasImage={canvasImage}
           imageDimensions={imageDimensions}
-          onPressFound={() => {
-            setLines(null)
-            setScreenshot(null)
-            setCanvasImage(null)
-            setSelectedProduct(null)
-            setImageDimensions(null)
-            stepController.reset()
-            productsModal.open()
-          }}
+          onPressFound={resetInteractions}
         />
       )}
 
